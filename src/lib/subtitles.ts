@@ -1,0 +1,183 @@
+// Subtitle/transcript file formats.
+import type { Caption, Style, Word } from './types';
+import { displayText } from './segment';
+
+function pad(n: number, w = 2) {
+  return String(Math.floor(n)).padStart(w, '0');
+}
+
+export function tcSrt(t: number) {
+  const ms = Math.max(0, Math.round(t * 1000));
+  return `${pad(ms / 3600000)}:${pad((ms / 60000) % 60)}:${pad((ms / 1000) % 60)},${pad(ms % 1000, 3)}`;
+}
+export function tcVtt(t: number) {
+  return tcSrt(t).replace(',', '.');
+}
+function tcAss(t: number) {
+  const cs = Math.max(0, Math.round(t * 100));
+  return `${Math.floor(cs / 360000)}:${pad((cs / 6000) % 60)}:${pad((cs / 100) % 60)}.${pad(cs % 100)}`;
+}
+
+/** Timecode for the UI: mm:ss.ff (frames) or hh:mm:ss:ff */
+export function tcDisplay(t: number, fps = 30) {
+  if (!isFinite(t)) t = 0;
+  const f = Math.floor((t % 1) * fps + 1e-6);
+  const s = Math.floor(t);
+  const hh = Math.floor(s / 3600);
+  const mm = Math.floor((s % 3600) / 60);
+  const ss = s % 60;
+  const base = `${pad(mm)}:${pad(ss)}:${pad(f)}`;
+  return hh > 0 ? `${hh}:${base}` : base;
+}
+
+export function tcShort(t: number) {
+  const s = Math.max(0, t);
+  const m = Math.floor(s / 60);
+  return `${m}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+}
+
+function captionText(c: Caption, style: Style, sep = '\n') {
+  return c.lines.map((l) => l.map((w) => displayText(w, style)).join(' ')).join(sep);
+}
+
+export interface SubOptions {
+  /** use the subtitle styling (punctuation removal/uppercase) or the raw transcript text */
+  styled: boolean;
+}
+
+function txtStyle(style: Style, styled: boolean): Style {
+  if (styled) return style;
+  return { ...style, text: { ...style.text, uppercase: false, removePunctuation: false } };
+}
+
+export function toSrt(caps: Caption[], style: Style, o: SubOptions) {
+  const st = txtStyle(style, o.styled);
+  return caps.map((c, i) => `${i + 1}\n${tcSrt(c.start)} --> ${tcSrt(c.end)}\n${captionText(c, st)}\n`).join('\n');
+}
+
+export function toVtt(caps: Caption[], style: Style, o: SubOptions) {
+  const st = txtStyle(style, o.styled);
+  return 'WEBVTT\n\n' + caps.map((c) => `${tcVtt(c.start)} --> ${tcVtt(c.end)}\n${captionText(c, st)}\n`).join('\n');
+}
+
+/** One cue per word (handy for word-by-word plugins in DaVinci/Premiere/AE). */
+export function toWordSrt(words: Word[], style: Style, o: SubOptions) {
+  const st = txtStyle(style, o.styled);
+  const vis = words.filter((w) => !w.hidden);
+  return vis
+    .map((w, i) => {
+      const next = vis[i + 1];
+      const end = next && next.start - w.end < 0.25 ? next.start : w.end;
+      return `${i + 1}\n${tcSrt(w.start)} --> ${tcSrt(end)}\n${displayText(w, st)}\n`;
+    })
+    .join('\n');
+}
+
+export function toTxt(words: Word[], caps: Caption[]) {
+  // paragraphs at long pauses
+  let out = '';
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (i > 0) out += words[i].start - words[i - 1].end > 1.5 ? '\n\n' : ' ';
+    out += w.text;
+  }
+  void caps;
+  return out.trim() + '\n';
+}
+
+export function toJson(words: Word[], caps: Caption[], style: Style) {
+  return JSON.stringify(
+    {
+      generator: 'Capsmith',
+      words: words.map((w) => ({
+        text: w.text,
+        start: +w.start.toFixed(3),
+        end: +w.end.toFixed(3),
+        ...(w.conf != null ? { confidence: +w.conf.toFixed(3) } : {}),
+        ...(w.hidden ? { hidden: true } : {}),
+      })),
+      captions: caps.map((c) => ({
+        start: +c.start.toFixed(3),
+        end: +c.end.toFixed(3),
+        text: captionText(c, style, '\n'),
+        words: c.words.map((w) => ({ text: displayText(w, style), start: +w.start.toFixed(3), end: +w.end.toFixed(3) })),
+      })),
+    },
+    null,
+    2,
+  );
+}
+
+function assColor(hex: string, alpha = 1) {
+  let h = hex.replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const r = h.slice(0, 2);
+  const g = h.slice(2, 4);
+  const b = h.slice(4, 6);
+  const a = Math.round((1 - alpha) * 255)
+    .toString(16)
+    .padStart(2, '0');
+  return `&H${a}${b}${g}${r}`.toUpperCase();
+}
+
+/** Styled ASS. Word highlights become one event per spoken word. */
+export function toAss(caps: Caption[], style: Style, W: number, H: number) {
+  const k = Math.min(W, H) / 1080;
+  const s = style;
+  const fontSize = Math.round(s.text.size * k * 1.05);
+  const bold = s.text.weight >= 600 ? -1 : 0;
+  const borderStyle = s.box.enabled ? 3 : 1;
+  const outline = s.box.enabled ? Math.round(s.box.paddingY * k) : s.outline.enabled ? +(s.outline.width * k).toFixed(1) : 0;
+  const shadow = s.shadow.enabled ? +(Math.max(Math.abs(s.shadow.y), 1) * k).toFixed(1) : 0;
+  const outlineColor = s.box.enabled ? assColor(s.box.color, s.box.opacity) : assColor(s.outline.color);
+  const backColor = assColor(s.shadow.color, s.shadow.opacity);
+  const x = Math.round(s.position.x * W);
+  const y = Math.round(s.position.y * H);
+  const header = `[Script Info]
+; Generated by Capsmith
+ScriptType: v4.00+
+PlayResX: ${W}
+PlayResY: ${H}
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,${s.text.font},${fontSize},${assColor(s.text.color)},${assColor(s.highlight.color)},${outlineColor},${backColor},${bold},${s.text.italic ? -1 : 0},0,0,100,100,${(s.text.letterSpacing * fontSize).toFixed(1)},0,${borderStyle},${outline},${shadow},5,20,20,20,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+  const esc = (t: string) => t.replace(/\\/g, '\\\\').replace(/\{/g, '(').replace(/\}/g, ')');
+  const lines: string[] = [];
+  const pos = `{\\an5\\pos(${x},${y})}`;
+  const hlColor = s.highlight.mode === 'color' ? s.highlight.color : s.highlight.mode === 'box' ? s.highlight.textColor : null;
+  for (const c of caps) {
+    if (!hlColor && s.words.reveal === 'all') {
+      const text = c.lines.map((l) => l.map((w) => esc(displayText(w, s))).join(' ')).join('\\N');
+      lines.push(`Dialogue: 0,${tcAss(c.start)},${tcAss(c.end)},Default,,0,0,0,,${pos}${text}`);
+      continue;
+    }
+    // one event per active word
+    c.words.forEach((aw, ai) => {
+      const st = aw.start;
+      const en = ai < c.words.length - 1 ? c.words[ai + 1].start : c.end;
+      if (en <= st) return;
+      let idx = 0;
+      const text = c.lines
+        .map((l) =>
+          l
+            .map((w) => {
+              const j = idx++;
+              if (s.words.reveal === 'progressive' && j > ai) return `{\\alpha&HFF&}${esc(displayText(w, s))}{\\alpha&H00&}`;
+              if (j === ai && hlColor) return `{\\c${assColor(hlColor)}}${esc(displayText(w, s))}{\\c${assColor(w.color || s.text.color)}}`;
+              return esc(displayText(w, s));
+            })
+            .join(' '),
+        )
+        .join('\\N');
+      lines.push(`Dialogue: 0,${tcAss(st)},${tcAss(en)},Default,,0,0,0,,${pos}${text}`);
+    });
+  }
+  return header + lines.join('\n') + '\n';
+}

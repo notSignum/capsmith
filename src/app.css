@@ -1,0 +1,91 @@
+@font-face { font-family: 'Montserrat'; src: url('/fonts/Montserrat-Variable.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: 'Montserrat'; src: url('/fonts/Montserrat-Italic-Variable.ttf') format('truetype'); font-weight: 100 900; font-style: italic; font-display: block; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-Variable.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: 'Poppins'; src: url('/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: block; }
+@font-face { font-family: 'Poppins'; src: url('/fonts/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+@font-face { font-family: 'Poppins'; src: url('/fonts/Poppins-ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: block; }
+@font-face { font-family: 'Poppins'; src: url('/fonts/Poppins-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+@font-face { font-family: 'Anton'; src: url('/fonts/Anton-Regular.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'Bebas Neue'; src: url('/fonts/BebasNeue-Regular.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+
+:root {
+  --bg: #0f1012;
+  --bg-2: #15161a;
+  --panel: #18191d;
+  --panel-2: #1e2025;
+  --panel-3: #25272d;
+  --line: #2a2c33;
+  --line-2: #363943;
+  --text: #e9eaee;
+  --text-2: #a9adb8;
+  --text-3: #6f7380;
+  --accent: #7c5cff;
+  --accent-2: #9a82ff;
+  --accent-soft: rgba(124, 92, 255, 0.16);
+  --accent-rgb: 124, 92, 255;
+  --accent-deep: #5b3df5;
+  --danger: #ff5a6a;
+  --danger-soft: rgba(255, 90, 106, 0.16);
+  --warn: #ffb84d;
+  --ok: #3ddc97;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --font: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; overflow: hidden; user-select: none; -webkit-font-smoothing: antialiased; }
+input, textarea, select, button { font: inherit; color: inherit; }
+::selection { background: var(--accent-soft); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2c2f37; border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #3a3e48; background-clip: padding-box; border: 2px solid transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+
+button { cursor: pointer; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 30px; padding: 0 12px; border-radius: var(--radius);
+  background: var(--panel-3); border: 1px solid var(--line-2); color: var(--text);
+  font-weight: 500; white-space: nowrap; transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+}
+.btn:hover { background: #2d3038; border-color: #454955; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+.btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.ghost:hover { background: var(--panel-3); color: var(--text); }
+.btn.danger { color: var(--danger); }
+.btn.sm { height: 26px; padding: 0 9px; font-size: 12px; }
+.btn.icon { width: 30px; padding: 0; }
+.btn.sm.icon { width: 26px; }
+.btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-2); }
+
+.input, select.input {
+  height: 30px; padding: 0 9px; border-radius: var(--radius); background: var(--bg-2);
+  border: 1px solid var(--line-2); outline: none; min-width: 0; user-select: text;
+}
+.input:focus { border-color: var(--accent); }
+textarea.input { height: auto; padding: 7px 9px; resize: vertical; }
+select.input { padding-right: 4px; }
+
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); }
+.row { display: flex; align-items: center; gap: 8px; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.grow { flex: 1; min-width: 0; }
+.kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border-radius: 4px; background: var(--panel-3); border: 1px solid var(--line-2); color: var(--text-2); }
+.tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 10px; font-size: 11px; background: var(--panel-3); color: var(--text-2); }
+.tag.accent { background: var(--accent-soft); color: var(--accent-2); }
+.tag.ok { background: rgba(61, 220, 151, 0.14); color: var(--ok); }
+.tag.danger { background: var(--danger-soft); color: var(--danger); }
+.section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.divider { height: 1px; background: var(--line); margin: 4px 0; }
+
+.progress { height: 6px; border-radius: 3px; background: var(--panel-3); overflow: hidden; position: relative; }
+.progress > div { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.2s; }
+.progress.indeterminate > div { width: 35% !important; position: absolute; animation: indet 1.2s ease-in-out infinite; }
+@keyframes indet { 0% { left: -35%; } 100% { left: 100%; } }

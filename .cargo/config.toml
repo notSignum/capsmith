@@ -1,0 +1,5 @@
+# Build-time tools for compiling whisper.cpp
+# CMake ships with Visual Studio 2022; libclang (for bindgen) lives in .tools/libclang
+[env]
+CMAKE = "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+LIBCLANG_PATH = { value = ".tools/libclang", relative = true }
