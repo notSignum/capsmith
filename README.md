@@ -52,29 +52,20 @@ This is what makes "new caption after a pause" work reliably.
   right-click menu (insert/merge/split word, per-word colour and size, long-word handling, *keep punctuation
   on this word* to override "Hide punctuation", e.g. for "!"; kept punctuation shows green), find & replace,
   full undo/redo (also covers style changes).
-- **Animation extras**: the highlight box can *slide* between words, *pop* up behind each new word, or stay
-  still (Box animation); captions can *fade out* over 1–6 frames wherever no caption follows straight away
-  (pauses, end of video). Both are part of the style, so they're in presets and burned-in exports.
 - **Tabs**: several projects open at once, each with its own transcript, style, undo history, playhead and zoom.
   Drop or pick several files to open each in its own tab; transcriptions queue up and always land in the tab they
   were started from. `Ctrl+T` new tab, `Ctrl+W` close, `Ctrl+Tab` / `Ctrl+Shift+Tab` switch, middle-click closes.
-- **Bulk export**: Export → *All open tabs* applies one set of export settings to every tab. File names are the
-  original name plus a suffix, saved next to each video or into one folder. One failing video doesn't stop the rest.
-- **ß in UPPERCASE** stays ß by default (many fonts have no capital ẞ). Advanced → Text → *ß in capitals* switches
-  to ẞ or SS.
+- **Bulk export**: export all open tabs at once with the same settings, named after the original files plus a suffix.
 - **Caption rules** (Premiere-style): max characters per line, max lines, max words per caption, split on pauses,
   min/max duration, gap filling, sentence/comma-aware breaks, balanced lines. Manual splits survive re-flowing.
-- **Long words** (German compounds): flagged in red; resolve per word with *shrink to fit*, *split with hyphen*
+- **Long words**: flagged in red; resolve per word with *shrink to fit*, *split with hyphen*
   (onto the next line or into the next caption), or *allow*.
 - **Punctuation**: “Hide punctuation” removes it from the subtitles only; it stays in the transcript, shown in red.
-- **Presets**: Bold Pop, Highlight Box, One Word, Word Reveal, Clean Minimal, Boxed, Classic Subtitles, Classic Boxed.
-  Save your own (per client), update, rename, delete, import/export as JSON.
-- **Style builder** (Advanced mode): font/weight/size/spacing, outline, shadow, background boxes, spoken-word
-  highlight (colour / sliding box / underline / scale), progressive reveal, dimmed upcoming words, caption and word
-  animations, position (or just drag the captions in the player). Platform safe-zone overlays for 9:16 (TikTok / Instagram / Shorts / all), with a warning when captions leave the zone.
+- **Presets and styles**: several social-media-ready presets to start from. Change fonts, colours, outline, shadow, boxes,
+  word highlights and animations, then save your own presets (e.g. one per client), or import and export them.
+  Safe-zone overlays show what TikTok, Instagram and Shorts cover up.
 - **Snap to cuts**: on demand, detects scene cuts (FFmpeg) and snaps word starts / caption ends that are within
   N frames (default 2) of a cut. One undo step.
-- **Timeline**: waveform, captions, words, cut markers; drag word edges/bodies to retime (snaps to frames & cuts).
 - **Export**
   - Video with burned-in subtitles: same codec (or H.264/HEVC/ProRes), same resolution, frame timestamps (VFR-safe),
     pixel format and colour tags; audio stream copied bit-for-bit; "visually lossless", "match source bitrate",
@@ -84,10 +75,7 @@ This is what makes "new caption after a pause" work reliably.
     word timings, plain text.
 - **Hardware monitor** in the status bar (CPU / RAM / GPU / VRAM) and **limiter** (CPU thread cap via process
   affinity, low-priority mode) for transcription and export.
-
-- Timeline: Alt + scroll zooms, scroll pans. "Close gaps" in the timeline bar keeps every caption up until the next one.
-- Settings → General → Interface colour changes the app's accent colour (not the subtitles).
-- Diagnostics: JS errors, play/pause and media events, player recovery actions and a 5 s health line
+- **Diagnostics**: JS errors, play/pause and media events, player recovery actions and a 5 s health line
   (video state, backend round-trip, asset-protocol read) are logged to `%LOCALAPPDATA%\Capsmith\data\diagnostics.log`.
   The log is mirrored to the WebView's localStorage and the next session prepends the previous
   session's tail, so a freeze that also breaks backend calls still leaves a trail.
