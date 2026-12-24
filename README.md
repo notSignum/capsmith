@@ -23,8 +23,13 @@ Nothing is sent to the cloud. Speech models and FFmpeg are downloaded once by th
 Get the installer from the [releases page](../../releases/latest). Windows 10/11, 64-bit; an NVIDIA GPU is optional
 (faster video export).
 
-- The installer isn't code-signed, so Windows SmartScreen shows "Windows protected your PC". Choose *More info* →
-  *Run anyway* if you trust it, or build it yourself (see [Development](#development)).
+> [!NOTE]
+> **Windows will warn you about the installer** ("Windows protected your PC"). That's because it isn't code-signed:
+> a signing certificate costs money every year, and I'm not paying that for a free hobby project. Windows shows this
+> for any unsigned app it doesn't know yet; it doesn't mean it found something bad. To install anyway, click
+> *More info* → *Run anyway*. If you'd rather not trust a stranger's installer, which is fair, the full source code is
+> right here and you can [build it yourself](#development).
+
 - On first start, Capsmith offers to download a speech model (the recommended Parakeet model is about 670 MB) and
   FFmpeg, unless it's already installed. After that it works offline.
 - Something broken? Please open an issue and describe what you did. The log at
